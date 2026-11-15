@@ -1,0 +1,24 @@
+# Build output
+/build/
+/build-*/
+/cmake-build-*/
+CMakeUserPresets.json
+compile_commands.json
+install_manifest.txt
+Testing/
+
+# Editors and tools
+.cache/
+.idea/
+.vscode/
+*.kdev4
+.kdev4/
+*.autosave
+*.user
+*~
+*.swp
+
+# Release archives
+*.tar.gz
+*.tar.xz
+*.zip

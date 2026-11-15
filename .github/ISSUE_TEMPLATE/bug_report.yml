@@ -1,0 +1,50 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem. If the bug loses or changes text, copy the project folder before you write anything else in it.
+  - type: input
+    id: version
+    attributes:
+      label: Novelist version
+      description: Shown in Help, About Novelist, or by running `novelist --version`.
+      placeholder: "1.0"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Distribution and desktop
+      description: Distribution and release, desktop environment, and whether the session is X11 or Wayland.
+      placeholder: "Fedora 44, KDE Plasma, Wayland"
+    validations:
+      required: true
+  - type: input
+    id: qt
+    attributes:
+      label: Qt version
+      description: Shown at the bottom of Help, About Novelist.
+      placeholder: "6.11.2"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a project with two chapters
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Messages printed in the terminal, the export format and the program that opened the file, or a small project that shows the problem.

@@ -18,7 +18,7 @@ jobs:
     name: Ubuntu 24.04 (Qt 6.4, Enchant, all tests)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install dependencies
         run: ./scripts/install-deps.sh --yes --with-tests
       - name: Configure
@@ -37,7 +37,7 @@ jobs:
 
   distributions:
     name: ${{ matrix.name }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # These jobs have not been run yet. Remove "experimental" from the matrix
     # entries once each one passes.
     continue-on-error: ${{ matrix.experimental }}
@@ -81,7 +81,7 @@ jobs:
             archlinux*) pacman -S --needed --noconfirm git ;;
             opensuse*) zypper --non-interactive install git tar gzip ;;
           esac
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install dependencies
         run: |
           ${{ matrix.fonts }}

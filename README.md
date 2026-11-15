@@ -52,7 +52,7 @@ A novel is a long document with a structure: parts, chapters, scenes, and the no
 - **Exports share one book style.** EPUB, PDF, DOCX, ODT, and HTML are generated from the same typography settings, so a chapter looks like the same book in each format.
 - **Revision tools sit next to the text.** Snapshots keep earlier versions of a scene and show the word-level difference from the current text. A manuscript-wide Replace All takes a snapshot of every scene it changes.
 
-Novelist is a writing tool and does not set type for print. It has no collaboration, cloud sync, or cover image for EPUB (see [Status and limits](#status-and-limits)).
+Novelist is a writing tool and does not set type for print. It has no collaboration, cloud sync, writing goals, or cover image for EPUB (see [Status and limits](#status-and-limits)).
 
 ## Features
 
@@ -143,18 +143,18 @@ Qt 6.4 is the oldest version in the test matrix. The project has been built with
 
 | Distribution | Release | Status |
 | --- | --- | --- |
-| Fedora | 44 (KDE Plasma, Wayland, Qt 6.11) | Built and used day to day by the author |
+| Fedora | 44 (KDE Plasma, Wayland, Qt 6.11) | Built and used day to day by the author. The current Fedora release is also built and tested in a CI container |
 | Ubuntu | 24.04 LTS (Qt 6.4.2, GCC 13, CMake 3.28) | Built from a clean checkout. All test suites pass with and without Enchant |
-| Debian | 12 and newer | Package names checked against the Debian repositories. Qt 6.4.2 in Debian 12 |
+| Debian | 12 and newer (Qt 6.4.2 in Debian 12) | Built and tested in a CI container, without spell checking |
 | Linux Mint, Pop!_OS, and other Ubuntu derivatives | Releases based on Ubuntu 24.04 or newer | Same packages as Ubuntu |
-| Arch Linux, Manjaro, EndeavourOS | Rolling | Package names checked against the Arch repositories |
-| openSUSE | Tumbleweed | Package names checked against the openSUSE sources |
+| Arch Linux, Manjaro, EndeavourOS | Rolling | Arch Linux built and tested in a CI container |
+| openSUSE | Tumbleweed | Built and tested in a CI container |
 | Alpine, Void | Current | Package names checked against the distribution repositories, except the Void dictionary package |
 | Gentoo | Current | Package names checked in the Gentoo package index |
 
-Releases that ship Qt older than 6.4 cannot build Novelist. That excludes Ubuntu 22.04 and older (Qt 6.2), Linux Mint 21 (based on Ubuntu 22.04), and Debian 11. The GitHub Actions workflow in `.github/workflows/ci.yml` is set up to build and test the project on Ubuntu 24.04 and in Debian 12, Fedora, Arch Linux, and openSUSE Tumbleweed containers.
+Releases that ship Qt older than 6.4 cannot build Novelist. That excludes Ubuntu 22.04 and older (Qt 6.2), Linux Mint 21 (based on Ubuntu 22.04), and Debian 11. The GitHub Actions workflow in `.github/workflows/ci.yml` builds and tests the project on Ubuntu 24.04 and in Debian 12, Fedora, Arch Linux, and openSUSE Tumbleweed containers for every push. Each job installs its dependencies with `scripts/install-deps.sh` and runs the test suites.
 
-"Package names checked" means each name was looked up in the distribution's package index or sources. If a name has changed on your release, the [requirements table](#requirements) lists what each package has to provide.
+For Alpine, Void, and Gentoo, "package names checked" means each name was looked up in the distribution's package index. Nothing has been built there. If a name has changed on your release, the [requirements table](#requirements) lists what each package has to provide.
 
 ### Debian, Ubuntu, Linux Mint, and Pop!_OS
 
@@ -504,10 +504,10 @@ Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) ex
 
 Version 1.0. The version history is in [CHANGELOG.md](CHANGELOG.md).
 
-- A cover image for EPUB is not included.
+- Writing goals and a cover image for EPUB are not included.
 - The EPUB output has a valid structure and well-formed XML but has not been run through epubcheck. The DOCX output has not been opened in Microsoft Word.
 - Snapshots belong to one scene, and the comparison window does not mark bold or italic changes.
-- The author has used 1.0 on Fedora 44 with KDE Plasma on Wayland. On other distributions, the project has been built and tested on Ubuntu 24.04 only. The other distributions in the [support table](#supported-distributions) rest on checked package names and the CI configuration.
+- The author has used 1.0 on Fedora 44 with KDE Plasma on Wayland. CI builds and tests it on Ubuntu 24.04 and in Debian 12, Fedora, Arch Linux, and openSUSE Tumbleweed containers, where the test suites run on Qt's offscreen platform and the program itself is not started on a desktop. Alpine, Void, and Gentoo rest on checked package names.
 
 ## License
 

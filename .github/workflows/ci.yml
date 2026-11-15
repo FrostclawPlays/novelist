@@ -38,9 +38,6 @@ jobs:
   distributions:
     name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
-    # These jobs have not been run yet. Remove "experimental" from the matrix
-    # entries once each one passes.
-    continue-on-error: ${{ matrix.experimental }}
     container: ${{ matrix.image }}
     strategy:
       fail-fast: false
@@ -50,22 +47,18 @@ jobs:
             image: debian:12
             fonts: apt-get install -y fonts-dejavu-core
             options: --no-spell
-            experimental: true
           - name: Fedora (latest)
             image: fedora:latest
             fonts: dnf install -y dejavu-sans-fonts dejavu-serif-fonts
             options: ""
-            experimental: true
           - name: Arch Linux
             image: archlinux:latest
             fonts: pacman -S --needed --noconfirm ttf-dejavu
             options: ""
-            experimental: true
           - name: openSUSE Tumbleweed
             image: opensuse/tumbleweed:latest
             fonts: zypper --non-interactive install dejavu-fonts
             options: ""
-            experimental: true
     steps:
       - name: Update the package database
         run: |

@@ -53,10 +53,15 @@ QStringList readStrings(IEnumString *list, int limit)
     while (list && result.size() < limit) {
         LPOLESTR text = nullptr;
         ULONG fetched = 0;
-        if (list->Next(1, &text, &fetched) != S_OK || fetched != 1 || !text)
-            break;  // S_FALSE marks the end
+        const HRESULT hr = list->Next(1, &text, &fetched);
+        // The pointer, not the return code, says whether a string came back: an enumeration may
+        // return S_FALSE together with its last string.
+        if (FAILED(hr) || !text)
+            break;
         result << QString::fromWCharArray(text);
         CoTaskMemFree(text);
+        if (hr != S_OK)
+            break;
     }
     return result;
 }
@@ -122,8 +127,11 @@ public:
             return {};
         const std::wstring text = word.toStdWString();
         ComPtr<IEnumString> list;
-        if (FAILED(checker_->Suggest(text.c_str(), list.ReleaseAndGetAddressOf())) || !list.Get())
+        const HRESULT hr = checker_->Suggest(text.c_str(), list.ReleaseAndGetAddressOf());
+        if (FAILED(hr) || !list.Get()) {
+            qWarning("Windows spell checker: Suggest failed with 0x%08lx", static_cast<unsigned long>(hr));
             return {};
+        }
         return readStrings(list.Get(), 16);
     }
 

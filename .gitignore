@@ -22,3 +22,6 @@ Testing/
 *.tar.gz
 *.tar.xz
 *.zip
+
+# Windows packaging output
+/dist/

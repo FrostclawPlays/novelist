@@ -420,7 +420,9 @@ void TestSpell::systemEndToEnd()
     QVERIFY(!checker.isCorrect("hosue"));
     QVERIFY(checker.isCorrect("don't"));
     QVERIFY(checker.isCorrect("don’t"));  // curly apostrophe
-    QVERIFY(checker.suggestions("hosue").contains(QStringLiteral("house")));
+    const QStringList suggestions = checker.suggestions("hosue");
+    QVERIFY2(suggestions.contains(QStringLiteral("house")),
+             qPrintable(QStringLiteral("suggestions for hosue: [%1]").arg(suggestions.join(QStringLiteral(", ")))));
 
     const QString text = QStringLiteral("The hosue stood near Zarnak’s gate, and it’s old.");
     QCOMPARE(badWords(checker, text), (QStringList{"hosue", QStringLiteral("Zarnak’s")}));

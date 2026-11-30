@@ -709,7 +709,8 @@ void TestCore::pdfKeepsItsMargins()
     QTemporaryDir tmp;
     Project p = makeSampleProject(tmp.path());
     QString prose;
-    for (int i = 0; i < 60; ++i)
+    // Enough text for more than five pages in any serif face, wide or narrow.
+    for (int i = 0; i < 200; ++i)
         prose += QStringLiteral("Paragraph %1 of the long scene. The train slowed as it crossed the frozen river, "
                                 "and the windows fogged with the breath of forty sleeping passengers. "
                                 "Nothing about the town suggested that anyone had lived there for years, "
@@ -773,7 +774,7 @@ void TestCore::pdfKeepsItsMargins()
         if (firstWord == QLatin1String("Chapter"))  // a chapter opening: 3 em of space above the heading
             QVERIFY2(top > margin + 50 && top < margin + 65, label);
     }
-    QVERIFY2(pages >= 5, "the long scene should span several pages");
+    QVERIFY2(pages >= 5, qPrintable(QStringLiteral("the long scene should span several pages, found %1").arg(pages)));
 }
 
 void TestCore::markdownWriterOutput()

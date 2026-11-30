@@ -72,16 +72,19 @@ jobs:
       - name: Test
         env:
           QT_QPA_PLATFORM: offscreen
+          QT_FORCE_STDERR_LOGGING: "1"
         run: |
           ctest --test-dir build -C Release --output-on-failure
           $ctestExit = $LASTEXITCODE
           if ($ctestExit -ne 0) {
-            # CTest showed no output for the failed tests, so run every suite directly, with the
-            # output sent to the console and the exit code printed.
+            # Qt Test printed nothing to the console of this runner, so run every suite again
+            # with its log written to a file, and show the file and the exit code.
             foreach ($name in "test_core", "test_diff", "test_search", "test_spell", "test_gui") {
               Write-Host "::group::$name run directly"
-              & "build/Release/$name.exe" -o "-,txt"
+              $log = Join-Path $PWD "build/$name.log"
+              & "build/Release/$name.exe" -o "$log,txt"
               Write-Host "exit code of ${name}: $LASTEXITCODE"
+              if (Test-Path $log) { Get-Content $log } else { Write-Host "no log file was written" }
               Write-Host "::endgroup::"
             }
           }

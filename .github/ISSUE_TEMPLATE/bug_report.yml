@@ -10,16 +10,16 @@ body:
     id: version
     attributes:
       label: Novelist version
-      description: Shown in Help, About Novelist, or by running `novelist --version`.
+      description: Shown in Help, About Novelist, or on Linux by running `novelist --version`.
       placeholder: "1.0"
     validations:
       required: true
   - type: input
     id: system
     attributes:
-      label: Distribution and desktop
-      description: Distribution and release, desktop environment, and whether the session is X11 or Wayland.
-      placeholder: "Fedora 44, KDE Plasma, Wayland"
+      label: Operating system and desktop
+      description: On Linux, the distribution and release, the desktop environment, and whether the session is X11 or Wayland. On Windows, the Windows version and whether you used the installer or the zip archive.
+      placeholder: "Fedora 44, KDE Plasma, Wayland, or Windows 11 24H2, installer"
     validations:
       required: true
   - type: input

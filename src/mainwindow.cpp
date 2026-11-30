@@ -1337,12 +1337,14 @@ void MainWindow::showAbout()
 {
     QString spelling;
     if (!spell_->hasBackend()) {
-        spelling = tr("not available in this build (built without Enchant)");
+        spelling = tr("not available in this build (built without a spelling library)");
     } else {
         const int dictionaries = spell_->languages().size();
+        const QString library = spell_->backendName();
         spelling = dictionaries == 0
-            ? tr("Enchant is present, but no dictionaries are installed")
-            : tr("Enchant, with %1 installed").arg(counted(dictionaries, tr("%1 dictionary"), tr("%1 dictionaries")));
+            ? tr("%1 is present, but no dictionaries are installed").arg(library)
+            : tr("%1, with %2 installed")
+                  .arg(library, counted(dictionaries, tr("%1 dictionary"), tr("%1 dictionaries")));
     }
     AboutDialog dialog(QCoreApplication::applicationVersion(), spelling, this);
     dialog.exec();
@@ -1352,8 +1354,8 @@ void MainWindow::updateSpellActions()
 {
     const bool available = spell_->hasBackend();
     const QString hint = available ? QString()
-                                   : tr("Spell checking needs the Enchant library and a dictionary. "
-                                        "This copy of Novelist was built without Enchant.");
+                                   : tr("Spell checking needs a spelling library (Enchant on Linux) and a dictionary. "
+                                        "This copy of Novelist was built without one.");
     spellToggleAction_->setEnabled(available);
     spellToggleAction_->setToolTip(hint);
     for (QAction *action : std::as_const(spellProjectActions_)) {

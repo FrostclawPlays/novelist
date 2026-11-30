@@ -11,11 +11,13 @@
 #include <QStringList>
 #include <memory>
 
-// What the checker needs from a dictionary library. The Enchant implementation is the
-// real one; the tests use a small fake.
+// What the checker needs from a dictionary library. Enchant (Linux) and the Windows spell
+// checker are the real implementations; the tests use a small fake.
 class SpellBackend {
 public:
     virtual ~SpellBackend() = default;
+    // The name of the library, for the About dialog.
+    virtual QString name() const { return QStringLiteral("Spell checker"); }
     // Language tags of the installed dictionaries, such as "en_US".
     virtual QStringList languages() const = 0;
     // Selects a dictionary by one of the tags above. Returns false if it cannot be loaded.
@@ -24,8 +26,13 @@ public:
     virtual QStringList suggestions(const QString &word) const = 0;
 };
 
-// The backend built on Enchant, or null when the program was built without Enchant.
-std::unique_ptr<SpellBackend> createEnchantBackend();
+// The backend of this platform (Enchant, or the Windows spell checker), or null when the
+// program was built without one or the library cannot be started.
+std::unique_ptr<SpellBackend> createSystemBackend();
+
+#ifdef NOVELIST_HAS_WINDOWS_SPELLCHECK
+std::unique_ptr<SpellBackend> createWindowsSpellBackend();  // spellbackend_windows.cpp
+#endif
 
 // Spell checking for the manuscript: the dictionary of the project's language plus the
 // words the writer added to the project (character names, invented places) and the
@@ -47,6 +54,8 @@ public:
 
     // True when a dictionary library is present, even if it has no dictionaries.
     bool hasBackend() const { return backend_ != nullptr; }
+    // The name of the dictionary library, or an empty string without one.
+    QString backendName() const { return backend_ ? backend_->name() : QString(); }
     QStringList languages() const;
 
     // Picks the dictionary that fits a language such as "en", "en-GB", or "de_AT". A language

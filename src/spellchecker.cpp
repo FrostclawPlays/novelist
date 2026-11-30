@@ -36,6 +36,8 @@ public:
         enchant_broker_free(broker_);
     }
 
+    QString name() const override { return QStringLiteral("Enchant"); }
+
     QStringList languages() const override
     {
         QStringList tags;
@@ -96,17 +98,21 @@ private:
 
 }  // namespace
 
-std::unique_ptr<SpellBackend> createEnchantBackend()
+std::unique_ptr<SpellBackend> createSystemBackend()
 {
 #ifdef NOVELIST_HAS_ENCHANT
     if (EnchantBroker *broker = enchant_broker_init())
         return std::make_unique<EnchantBackend>(broker);
 #endif
+#ifdef NOVELIST_HAS_WINDOWS_SPELLCHECK
+    return createWindowsSpellBackend();
+#else
     return nullptr;
+#endif
 }
 
 SpellChecker::SpellChecker(QObject *parent)
-    : SpellChecker(createEnchantBackend(), parent)
+    : SpellChecker(createSystemBackend(), parent)
 {
 }
 

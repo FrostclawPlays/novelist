@@ -1118,7 +1118,7 @@ void TestGui::spellingMenuNeedsADictionaryLibrary()
     QVERIFY(toggle->isEnabled());
     QVERIFY(language->menuAction()->isEnabled());
 
-    w.spellChecker()->setBackend(nullptr);  // a build without Enchant
+    w.spellChecker()->setBackend(nullptr);  // a build without a spelling library
     QVERIFY(!next->isEnabled());
     QVERIFY(!toggle->isEnabled());
     QVERIFY(!language->menuAction()->isEnabled());

@@ -1,11 +1,12 @@
 # Novelist
 
 [![CI](https://github.com/FrostclawPlays/novelist/actions/workflows/ci.yml/badge.svg)](https://github.com/FrostclawPlays/novelist/actions/workflows/ci.yml)
+[![Windows](https://github.com/FrostclawPlays/novelist/actions/workflows/windows.yml/badge.svg)](https://github.com/FrostclawPlays/novelist/actions/workflows/windows.yml)
 [![License: GPL v3 or later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 ![Qt 6.4+](https://img.shields.io/badge/Qt-6.4%2B-41cd52.svg)
-![Platform: Linux](https://img.shields.io/badge/platform-Linux-lightgrey.svg)
+![Platform: Linux and Windows](https://img.shields.io/badge/platform-Linux%20%7C%20Windows-lightgrey.svg)
 
-A native Linux application for writing novels, built with Qt 6 and C++17. Novelist keeps a book as a folder of plain Markdown files and gives you a manuscript tree of chapters and scenes, a codex for characters and places, find and replace, spell checking, scene snapshots, and export to EPUB, PDF, DOCX, ODT, HTML, and Markdown.
+A native application for writing novels on Linux and Windows, built with Qt 6 and C++17. Novelist keeps a book as a folder of plain Markdown files and gives you a manuscript tree of chapters and scenes, a codex for characters and places, find and replace, spell checking, scene snapshots, and export to EPUB, PDF, DOCX, ODT, HTML, and Markdown.
 
 ![The Novelist main window with the manuscript tree, the editor, and the codex](docs/screenshots/main-window.png)
 
@@ -16,7 +17,8 @@ A native Linux application for writing novels, built with Qt 6 and C++17. Noveli
 - [Why Novelist](#why-novelist)
 - [Features](#features)
 - [Installation](#installation)
-  - [Quick start](#quick-start)
+  - [Windows](#windows)
+  - [Linux quick start](#linux-quick-start)
   - [Requirements](#requirements)
   - [Supported distributions](#supported-distributions)
   - [Debian, Ubuntu, Linux Mint, and Pop!_OS](#debian-ubuntu-linux-mint-and-pop_os)
@@ -29,6 +31,7 @@ A native Linux application for writing novels, built with Qt 6 and C++17. Noveli
   - [Dictionaries and languages](#dictionaries-and-languages)
   - [Packaging notes](#packaging-notes)
   - [Troubleshooting](#troubleshooting)
+- [Building for Windows](#building-for-windows)
 - [Tests](#tests)
 - [Using Novelist](#using-novelist)
   - [Find and replace](#find-and-replace)
@@ -48,7 +51,7 @@ A novel is a long document with a structure: parts, chapters, scenes, and the no
 
 - **Your manuscript is a folder of text files.** Each scene is one Markdown file, and one small JSON file records the titles and the order. The files open in any editor, work with git and ordinary backups, and stay readable if Novelist is ever unavailable. There is no database and no proprietary container.
 - **Everything stays on your computer.** The program has no account, no cloud sync, no telemetry, and no update check. It uses no network code at all.
-- **It is a native desktop program.** It is written in C++ with Qt Widgets, follows the desktop theme, and runs on X11 and Wayland.
+- **It is a native desktop program.** It is written in C++ with Qt Widgets, follows the desktop theme, and runs on Linux (X11 and Wayland) and on Windows 10 and 11.
 - **Exports share one book style.** EPUB, PDF, DOCX, ODT, and HTML are generated from the same typography settings, so a chapter looks like the same book in each format.
 - **Revision tools sit next to the text.** Snapshots keep earlier versions of a scene and show the word-level difference from the current text. A manuscript-wide Replace All takes a snapshot of every scene it changes.
 
@@ -92,9 +95,27 @@ File, Export Manuscript (Ctrl+E) writes EPUB, PDF, DOCX, ODT, HTML, or Markdown.
 
 ## Installation
 
-Novelist is built from source. The build needs Qt 6.4 or newer, CMake, and a C++17 compiler. Spell checking additionally uses Enchant and a dictionary, and both are optional.
+On Windows, download the installer. On Linux, Novelist is built from source. The Linux build needs Qt 6.4 or newer, CMake, and a C++17 compiler. Spell checking additionally uses Enchant and a dictionary, and both are optional.
 
-### Quick start
+### Windows
+
+Novelist runs on 64-bit Windows 10 (version 1809 or later) and Windows 11.
+
+1. Open the [Releases page](https://github.com/FrostclawPlays/novelist/releases) and download `Novelist-<version>-windows-x64-setup.exe`. If the release has no Windows files yet, use the [build workflow](#building-for-windows) to produce them.
+2. Run the installer. It installs for your user account without administrator rights. The first page of the wizard offers an installation for all users, which asks for administrator rights.
+3. Start Novelist from the Start menu. The installer can also add a desktop shortcut.
+
+Windows SmartScreen may show "Windows protected your PC" because the installer is not code-signed. Choose More info, then Run anyway. To check the download first, compare its SHA-256 hash with `SHA256SUMS.txt` from the same release (`Get-FileHash <file>` in PowerShell).
+
+Instead of the installer, `Novelist-<version>-windows-x64.zip` holds the same program. Unpack it anywhere and run `novelist.exe`. The zip needs no installation, and the settings still go to the registry of your user account, as with the installed program.
+
+To uninstall, use Settings, Apps, Installed apps, or the uninstaller in the install folder. Project folders and the settings (the registry key `HKEY_CURRENT_USER\Software\Novelist`) stay in place.
+
+Spell checking on Windows uses the spell checker of Windows, so no dictionaries are installed with Novelist. Windows offers the languages that are added under Settings, Time & language, Language & region. Tools, Spelling Language lists them. Add the language of your book there if it is missing.
+
+Project folders are named after the title, with letters and digits only. A title such as "Con" or "Nul" becomes `novel-con` or `novel-nul`, because Windows reserves those names. Projects move between Linux and Windows unchanged.
+
+### Linux quick start
 
 On Debian, Ubuntu, Fedora, Arch, openSUSE, Alpine, and Void, a script installs the build requirements with the package manager of the running system:
 
@@ -299,6 +320,8 @@ Use `xargs rm -v < build/install_manifest.txt` without `sudo` for an install und
 
 ### Dictionaries and languages
 
+This section is about Linux. On Windows the dictionaries come from Windows (see [Windows](#windows)).
+
 Spell checking needs a dictionary for the language of the project. Enchant finds Hunspell, Aspell, and other dictionaries that are installed on the system. The project language is set in File, Project Properties, and Tools, Spelling Language lists the dictionaries that are available.
 
 | Language | Debian, Ubuntu | Fedora | Arch | openSUSE |
@@ -336,6 +359,28 @@ For distribution packagers:
 
 **The install script says the release is too old.** The release ships Qt older than 6.4. Use a newer release, or install a newer Qt from another source and pass `-DCMAKE_PREFIX_PATH`.
 
+## Building for Windows
+
+The GitHub Actions workflow `.github/workflows/windows.yml` builds Novelist on a `windows-2022` runner with Visual Studio 2022 and Qt 6.8.3. It runs for every push to `main`, for pull requests, for tags that start with `v`, and on demand (Actions, Windows, Run workflow). The steps are:
+
+1. Configure, build in Release mode, and package.
+2. Install the installer silently, start the installed `novelist.exe --version`, and uninstall it.
+3. Upload `Novelist-<version>-windows-x64-setup.exe`, `Novelist-<version>-windows-x64.zip`, and `SHA256SUMS.txt` as the workflow artifact `novelist-windows-x64`.
+4. Run the test suites with CTest. The upload comes first, so the files are available even if a test fails.
+5. For a tag that starts with `v`, attach the files to the GitHub release of that tag, and create the release when it does not exist.
+
+To build it yourself on Windows, install Visual Studio 2022 with the "Desktop development with C++" workload, Qt 6.4 or newer for MSVC 2022 (the Qt online installer or `aqtinstall`), CMake, and [Inno Setup 6](https://jrsoftware.org/isinfo.php) for the installer. Then run this in PowerShell from the source folder, with the Qt path adjusted:
+
+```
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH=C:\Qt\6.8.3\msvc2022_64
+cmake --build build --config Release
+powershell -ExecutionPolicy Bypass -File packaging\windows\build-installer.ps1
+```
+
+The script writes the installer, the zip archive, and the checksums to the `dist` folder. `-SkipInstaller` skips Inno Setup. `packaging\windows\test-installer.ps1 -Installer <file>` repeats the installer check of the workflow. `ctest --test-dir build -C Release --output-on-failure` runs the tests. The drag and drop test is not part of the Windows build, because it needs Xvfb.
+
+The files in `packaging/windows/` are the Inno Setup script (`novelist.iss`), the resource template for the icon and version information (`novelist.rc.in`), the icon (`novelist.ico`, drawn by `make-icon.py`), the Qt license text, and the third-party notices that go into the package.
+
 ## Tests
 
 ```
@@ -347,7 +392,7 @@ ctest --test-dir build --output-on-failure
 | `test_core` | Storage, snapshot files, the project dictionary, Markdown round trips (including a fuzz test), export in every format, shared export style, PDF margins (when `pdftotext` is installed), the DOCX package and its ZIP container |
 | `test_diff` | Tokens, the shortest-edit algorithm checked against an independent reference on random input, paragraph and word comparison, and large scenes with few or many changes |
 | `test_search` | Pattern building, matching, replacement, formatting kept through a replace, undo, and search across open and closed scenes |
-| `test_spell` | Word splitting, language matching, project and ignored words, the underline highlighter, the right-click corrections, and a run against the installed Enchant dictionary (skipped when there is none) |
+| `test_spell` | Word splitting, language matching, project and ignored words, the underline highlighter, the right-click corrections, and a run against the installed dictionary of the system, Enchant or the Windows spell checker (skipped when there is none) |
 | `test_gui` | Main window behavior: typing, saving, scene switching, reordering, codex, focus mode, find and replace, spell checking, snapshots (take, compare, restore, delete), and the About window |
 | `test_dnd` | Real mouse drags in the manuscript tree |
 
@@ -502,15 +547,16 @@ Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) ex
 
 ## Status and limits
 
-Version 1.0. The version history is in [CHANGELOG.md](CHANGELOG.md).
+Version 1.0, with Windows support added afterwards (see [CHANGELOG.md](CHANGELOG.md) for the history).
 
 - Writing goals and a cover image for EPUB are not included.
 - The EPUB output has a valid structure and well-formed XML but has not been run through epubcheck. The DOCX output has not been opened in Microsoft Word.
 - Snapshots belong to one scene, and the comparison window does not mark bold or italic changes.
+- The Windows build is new. A GitHub Actions job builds it with Visual Studio 2022 and Qt 6.8, runs the test suites, installs the installer, starts the installed program with `--version`, and uninstalls it. The program has not been used on a Windows desktop by the author, and the installer is not code-signed.
 - The author has used 1.0 on Fedora 44 with KDE Plasma on Wayland. CI builds and tests it on Ubuntu 24.04 and in Debian 12, Fedora, Arch Linux, and openSUSE Tumbleweed containers, where the test suites run on Qt's offscreen platform and the program itself is not started on a desktop. Alpine, Void, and Gentoo rest on checked package names.
 
 ## License
 
 Novelist is free software, released under the [GNU General Public License](LICENSE), version 3 or, at your option, any later version. Copyright (C) 2026 FrostclawPlays.
 
-Novelist uses the Qt toolkit under the GNU Lesser General Public License version 3, and the Enchant library under the GNU Lesser General Public License version 2.1 or later.
+Novelist uses the Qt toolkit under the GNU Lesser General Public License version 3. On Linux it also uses the Enchant library under the GNU Lesser General Public License version 2.1 or later. The Windows package contains the Qt libraries and the Visual C++ runtime, listed in `THIRD-PARTY-NOTICES.txt`.

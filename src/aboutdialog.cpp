@@ -38,9 +38,9 @@ QString AboutDialog::html(const QString &version, const QString &spellingStatus)
 {
     const QString intro = tr(
         "<h2>Novelist %1</h2>"
-        "<p>A native Linux application for writing novels, built with Qt 6 and C++17. Novelist keeps a book as a "
-        "folder of plain Markdown files, so the manuscript stays readable in any editor and works with git and "
-        "ordinary backups.</p>");
+        "<p>A native application for writing novels on Linux and Windows, built with Qt 6 and C++17. Novelist "
+        "keeps a book as a folder of plain Markdown files, so the manuscript stays readable in any editor and "
+        "works with git and ordinary backups.</p>");
 
     const QString writing = tr(
         "<h3>Writing</h3>"
@@ -71,8 +71,8 @@ QString AboutDialog::html(const QString &version, const QString &spellingStatus)
         "Replace All in Manuscript saves first and takes a snapshot of every scene it changes.</li>"
         "<li><b>Spell checking</b> underlines unknown words as you type, offers suggestions in the context menu, and "
         "keeps a dictionary of character names and invented words for each project. F7 and Shift+F7 move to the "
-        "next and previous misspelled word. Dictionaries come from Enchant, so any language installed on the "
-        "system is available.</li>"
+        "next and previous misspelled word. Dictionaries come from the system, through Enchant on Linux and the "
+        "Windows spell checker on Windows, so any language installed on the computer is available.</li>"
         "<li><b>Scene snapshots</b> (Ctrl+Alt+S) keep a copy of a scene. Compare shows the words removed and added "
         "since the snapshot, and Restore brings the old text back. Restoring first keeps the current text as a new "
         "snapshot, and Ctrl+Z undoes the restore.</li>"
@@ -105,8 +105,8 @@ QString AboutDialog::html(const QString &version, const QString &spellingStatus)
         "<li>Empty paragraphs are not stored, because Markdown cannot represent them.</li>"
         "<li>Text that looks like Markdown, such as <tt>1. Not a list</tt> or <tt>2*3*4</tt>, is saved so that it "
         "reads back as typed.</li>"
-        "<li>Spell checking needs the Enchant library and a dictionary for the language of the project. Without "
-        "them, nothing is underlined.</li>"
+        "<li>Spell checking needs the Enchant library on Linux, or Windows 10 or later on Windows, and a "
+        "dictionary for the language of the project. Without them, nothing is underlined.</li>"
         "</ul>");
 
     const QString license = tr(
@@ -116,8 +116,9 @@ QString AboutDialog::html(const QString &version, const QString &spellingStatus)
         "Public License as published by the Free Software Foundation, either version 3 of the License or, at your "
         "option, any later version. It is distributed in the hope that it will be useful, but without any "
         "warranty, without even the implied warranty of merchantability or fitness for a particular purpose.</p>"
-        "<p>Novelist uses the Qt toolkit, available under the GNU Lesser General Public License version 3, and the "
-        "Enchant library, available under the GNU Lesser General Public License version 2.1 or later.</p>"
+        "<p>Novelist uses the Qt toolkit, available under the GNU Lesser General Public License version 3. On "
+        "Linux it also uses the Enchant library, available under the GNU Lesser General Public License version "
+        "2.1 or later.</p>"
         "<p>Source code and the full license text: github.com/FrostclawPlays/novelist</p>");
 
     const QString installation = tr(

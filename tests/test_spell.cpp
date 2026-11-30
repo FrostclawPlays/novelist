@@ -64,7 +64,7 @@ private slots:
     void highlighterFollowsTheChecker();
     void contextMenuOffersCorrections();
     void correctionKeepsFormatting();
-    void enchantEndToEnd();
+    void systemEndToEnd();
 };
 
 void TestSpell::splitsTextIntoWords()
@@ -404,13 +404,13 @@ void TestSpell::correctionKeepsFormatting()
     QCOMPARE(editor.toPlainText(), QStringLiteral("The quick brwon fox"));
 }
 
-void TestSpell::enchantEndToEnd()
+void TestSpell::systemEndToEnd()
 {
-    SpellChecker checker;  // the real backend
+    SpellChecker checker;  // the real backend: Enchant on Linux, the Windows spell checker on Windows
     if (!checker.hasBackend())
-        QSKIP("Built without Enchant");
+        QSKIP("Built without a spelling library");
     if (checker.languages().isEmpty())
-        QSKIP("Enchant has no dictionaries installed");
+        QSKIP("The spelling library has no dictionaries installed");
     if (!checker.setLanguage("en"))
         QSKIP("No English dictionary installed");
     QVERIFY(checker.language().startsWith(QLatin1String("en")));

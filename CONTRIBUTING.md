@@ -4,7 +4,7 @@ Bug reports, fixes, and ideas are welcome. This page covers how to build the pro
 
 ## Reporting a bug
 
-Open an issue and fill in the template. The most useful details are the Novelist version (Help, About Novelist), your distribution, whether the session runs X11 or Wayland, and the steps that trigger the problem. For export problems, say which format and which program opened the file.
+Open an issue and fill in the template. The most useful details are the Novelist version (Help, About Novelist), your operating system (on Linux the distribution and whether the session runs X11 or Wayland, on Windows the Windows version), and the steps that trigger the problem. For export problems, say which format and which program opened the file.
 
 If a bug loses or changes text, stop writing in that project and copy its folder first. A project is an ordinary folder of files, so a copy is a complete backup.
 
@@ -18,7 +18,9 @@ cmake --build build -j"$(nproc)"
 ctest --test-dir build --output-on-failure
 ```
 
-All suites must pass before a pull request is merged. The suites run on Qt's offscreen platform, so they need no display. The drag and drop test needs Xvfb and xdotool, and CMake leaves it out when either is missing. The GitHub Actions workflow runs the same commands.
+All suites must pass before a pull request is merged. The suites run on Qt's offscreen platform, so they need no display. The drag and drop test needs Xvfb and xdotool, and CMake leaves it out when either is missing, and on Windows. The GitHub Actions workflows run the same commands.
+
+On Windows, the build uses Visual Studio 2022 and Qt for MSVC. The README section "Building for Windows" lists the commands, and `.github/workflows/windows.yml` runs them. Write code that works on both systems: build paths with `QDir` and `QFileInfo`, keep file names to letters, digits, and the characters Windows allows, and put anything specific to one system behind `Q_OS_WIN` or CMake's `WIN32`. The Windows spell checker is in `src/spellbackend_windows.cpp`.
 
 ## Code layout
 

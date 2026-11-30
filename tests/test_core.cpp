@@ -29,6 +29,7 @@ private slots:
     void projectRoundTrip();
     void projectDictionaryRoundTrip();
     void duplicateTitleGetsNewFolder();
+    void folderNamesAvoidWindowsDeviceNames();
     void loadRejectsNonProjects();
     void trashedFilesAreMovedNotDeleted();
     void snapshotsAreStoredNewestFirst();
@@ -190,6 +191,24 @@ void TestCore::duplicateTitleGetsNewFolder()
     QVERIFY2(Project::create(tmp.path(), QStringLiteral("Same Title"), QString(), &b, &error), qPrintable(error));
     QVERIFY(a.rootDir != b.rootDir);
     QVERIFY(b.rootDir.endsWith(QStringLiteral("same-title-2")));
+}
+
+void TestCore::folderNamesAvoidWindowsDeviceNames()
+{
+    QTemporaryDir tmp;
+    const QList<QPair<QString, QString>> cases = {
+        {QStringLiteral("Con"), QStringLiteral("novel-con")},   {QStringLiteral("AUX"), QStringLiteral("novel-aux")},
+        {QStringLiteral("Nul"), QStringLiteral("novel-nul")},   {QStringLiteral("prn"), QStringLiteral("novel-prn")},
+        {QStringLiteral("COM1"), QStringLiteral("novel-com1")}, {QStringLiteral("Lpt9"), QStringLiteral("novel-lpt9")},
+        {QStringLiteral("Console"), QStringLiteral("console")}, {QStringLiteral("Com10"), QStringLiteral("com10")},
+        {QStringLiteral("Con & Nul"), QStringLiteral("con-nul")},
+    };
+    for (const auto &entry : cases) {
+        Project p;
+        QString error;
+        QVERIFY2(Project::create(tmp.path(), entry.first, QString(), &p, &error), qPrintable(error));
+        QCOMPARE(QFileInfo(p.rootDir).fileName(), entry.second);
+    }
 }
 
 void TestCore::loadRejectsNonProjects()

@@ -29,7 +29,12 @@ QString slugify(const QString &text)
     s = s.toLower();
     s.replace(QRegularExpression(QStringLiteral("[^a-z0-9]+")), QStringLiteral("-"));
     s.remove(QRegularExpression(QStringLiteral("^-+|-+$")));
-    return s.isEmpty() ? QStringLiteral("novel") : s;
+    if (s.isEmpty())
+        return QStringLiteral("novel");
+    // Windows cannot create a file or folder with the name of a device (con, nul, com1, ...),
+    // and a project folder is meant to be copied between systems.
+    static const QRegularExpression reserved(QStringLiteral("^(con|prn|aux|nul|com[0-9]|lpt[0-9])$"));
+    return reserved.match(s).hasMatch() ? QStringLiteral("novel-") + s : s;
 }
 
 bool readText(const QString &path, QString *out)

@@ -101,7 +101,7 @@ On Windows, download the installer. On Linux, Novelist is built from source. The
 
 Novelist runs on 64-bit Windows 10 (version 1809 or later) and Windows 11.
 
-1. Open the [Releases page](https://github.com/FrostclawPlays/novelist/releases) and download `Novelist-<version>-windows-x64-setup.exe`. If the release has no Windows files yet, use the [build workflow](#building-for-windows) to produce them.
+1. Open the [Releases page](https://github.com/FrostclawPlays/novelist/releases) and download `Novelist-<version>-windows-x64-setup.exe`.
 2. Run the installer. It installs for your user account without administrator rights. The first page of the wizard offers an installation for all users, which asks for administrator rights.
 3. Start Novelist from the Start menu. The installer can also add a desktop shortcut.
 

@@ -50,6 +50,7 @@ private slots:
     void formatFromPath();
     void exportAllFormats();
     void bookStyleIsShared();
+    void pdfSpansSeveralPages();
     void pdfKeepsItsMargins();
     void docxPackageIsConsistent();
     void docxCarriesTextAndEmphasis();
@@ -60,6 +61,7 @@ private slots:
 
 private:
     static Project makeSampleProject(const QString &parent);
+    static QString exportLongPdf(const QString &folder, QString *error);
 };
 
 Project TestCore::makeSampleProject(const QString &parent)
@@ -697,6 +699,49 @@ void TestCore::bookStyleIsShared()
     QVERIFY(epub.contains("font-family: Georgia, \"Times New Roman\""));
 }
 
+// Exports a project whose first scene runs over many pages and returns the path of the PDF, or an
+// empty string with the reason in *error.
+QString TestCore::exportLongPdf(const QString &folder, QString *error)
+{
+    Project p = makeSampleProject(folder);
+    QString prose;
+    // Enough text for more than five pages in any serif face, wide or narrow.
+    for (int i = 0; i < 200; ++i)
+        prose += QStringLiteral("Paragraph %1 of the long scene. The train slowed as it crossed the frozen river, "
+                                "and the windows fogged with the breath of forty sleeping passengers. "
+                                "Nothing about the town suggested that anyone had lived there for years, "
+                                "although the lamps were lit and the doors stood open.\n\n").arg(i);
+    p.sceneMarkdown[p.chapters[0].scenes[0].id] = prose;
+
+    const QString pdfPath = QDir(folder).filePath(QStringLiteral("margins.pdf"));
+    return Exporter::exportProject(p, Exporter::Format::Pdf, pdfPath, error) ? pdfPath : QString();
+}
+
+// The file itself, read without any helper program: it must look like a PDF and hold several
+// pages. Qt writes every page as an uncompressed "/Type /Page" object.
+void TestCore::pdfSpansSeveralPages()
+{
+    QTemporaryDir tmp;
+    QString error;
+    const QString pdfPath = exportLongPdf(tmp.path(), &error);
+    QVERIFY2(!pdfPath.isEmpty(), qPrintable(error));
+    QFile file(pdfPath);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QByteArray bytes = file.readAll();
+    QVERIFY2(bytes.startsWith("%PDF-"), "the file starts like a PDF");
+    QVERIFY2(bytes.trimmed().endsWith("%%EOF"), "the file ends like a PDF");
+
+    const QRegularExpression pageObject(QStringLiteral("/Type\\s*/Page(?![A-Za-z])"));
+    int pages = 0;
+    auto it = pageObject.globalMatch(QString::fromLatin1(bytes));
+    while (it.hasNext()) {
+        it.next();
+        ++pages;
+    }
+    QVERIFY2(pages >= 5, qPrintable(QStringLiteral("the long scene should span several pages, found %1 page objects "
+                                                   "in a file of %2 bytes").arg(pages).arg(bytes.size())));
+}
+
 // The PDF is laid out by this program, not by QTextDocument::print(), which added a second 2 cm
 // margin. Read the position of every word back with pdftotext (poppler) and check it against the
 // 25 mm margins. Skipped when pdftotext is not installed.
@@ -707,24 +752,30 @@ void TestCore::pdfKeepsItsMargins()
         QSKIP("pdftotext is not installed");
 
     QTemporaryDir tmp;
-    Project p = makeSampleProject(tmp.path());
-    QString prose;
-    // Enough text for more than five pages in any serif face, wide or narrow.
-    for (int i = 0; i < 200; ++i)
-        prose += QStringLiteral("Paragraph %1 of the long scene. The train slowed as it crossed the frozen river, "
-                                "and the windows fogged with the breath of forty sleeping passengers. "
-                                "Nothing about the town suggested that anyone had lived there for years, "
-                                "although the lamps were lit and the doors stood open.\n\n").arg(i);
-    p.sceneMarkdown[p.chapters[0].scenes[0].id] = prose;
-
-    const QString pdfPath = QDir(tmp.path()).filePath(QStringLiteral("margins.pdf"));
     QString error;
-    QVERIFY2(Exporter::exportProject(p, Exporter::Format::Pdf, pdfPath, &error), qPrintable(error));
+    const QString pdfPath = exportLongPdf(tmp.path(), &error);
+    QVERIFY2(!pdfPath.isEmpty(), qPrintable(error));
 
     QProcess process;
     process.start(tool, {QStringLiteral("-bbox"), pdfPath, QStringLiteral("-")});
     QVERIFY(process.waitForFinished(30000));
     const QString xml = QString::fromUtf8(process.readAllStandardOutput());
+    if (!xml.contains(QLatin1String("<page "))) {
+        const QString what = QStringLiteral("%1 gave no pages: %2, exit code %3, error output [%4], %5 characters of "
+                                            "output starting [%6]")
+                                 .arg(tool,
+                                      process.exitStatus() == QProcess::NormalExit ? QStringLiteral("ended normally")
+                                                                                   : QStringLiteral("crashed"),
+                                      QString::number(process.exitCode()),
+                                      QString::fromUtf8(process.readAllStandardError()).left(300).simplified(),
+                                      QString::number(xml.size()), xml.left(300).simplified());
+#ifdef Q_OS_WIN
+        // The helper program is not ours on Windows, and pdfSpansSeveralPages checks the file itself.
+        QSKIP(qPrintable(what));
+#else
+        QFAIL(qPrintable(what));
+#endif
+    }
 
     const double margin = 25.0 / 25.4 * 72.0;  // 70.87 pt
     const QRegularExpression pageRe(QStringLiteral("<page width=\"([\\d.]+)\" height=\"([\\d.]+)\">(.*?)</page>"),

@@ -126,16 +126,49 @@ public:
         if (!checker_.Get())
             return {};
         const std::wstring text = word.toStdWString();
+        QStringList result;
+
+        // Windows autocorrects some misspellings. For those, Check names the replacement and
+        // Suggest does not list it: for "hosue" Suggest returns "hose" and "housed", but not "house".
+        // The autocorrection is the best guess Windows has, so it goes first.
+        const QString correction = autocorrection(text);
+        if (!correction.isEmpty())
+            result << correction;
+
         ComPtr<IEnumString> list;
         const HRESULT hr = checker_->Suggest(text.c_str(), list.ReleaseAndGetAddressOf());
         if (FAILED(hr) || !list.Get()) {
             qWarning("Windows spell checker: Suggest failed with 0x%08lx", static_cast<unsigned long>(hr));
-            return {};
+            return result;
         }
-        return readStrings(list.Get(), 16);
+        for (const QString &suggestion : readStrings(list.Get(), 16)) {
+            if (!result.contains(suggestion))
+                result << suggestion;
+        }
+        return result;
     }
 
 private:
+    // The replacement Windows applies by itself to a misspelled word, or an empty string.
+    QString autocorrection(const std::wstring &text) const
+    {
+        ComPtr<IEnumSpellingError> errors;
+        if (FAILED(checker_->Check(text.c_str(), errors.ReleaseAndGetAddressOf())) || !errors.Get())
+            return {};
+        ComPtr<ISpellingError> error;
+        if (errors->Next(error.ReleaseAndGetAddressOf()) != S_OK || !error.Get())
+            return {};
+        CORRECTIVE_ACTION action = CORRECTIVE_ACTION_NONE;
+        if (FAILED(error->get_CorrectiveAction(&action)) || action != CORRECTIVE_ACTION_REPLACE)
+            return {};
+        LPWSTR replacement = nullptr;
+        if (FAILED(error->get_Replacement(&replacement)) || !replacement)
+            return {};
+        const QString result = QString::fromWCharArray(replacement);
+        CoTaskMemFree(replacement);
+        return result;
+    }
+
     ComPtr<ISpellCheckerFactory> factory_;
     ComPtr<ISpellChecker> checker_;
     bool ownsComInit_;
